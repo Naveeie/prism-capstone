@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conduit Architecture</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1f2328; --muted:#57606a; --box:#f6f8fa; --edge:#d0d7de; --accent:#0969da; --conduit:#ddf4ff; --db:#fff8c5; --prov:#dafbe1; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --box:#161b22; --edge:#30363d; --accent:#58a6ff; --conduit:#0c2d48; --db:#3b2f05; --prov:#0f2d1a; }
+  }
+  :root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --box:#161b22; --edge:#30363d; --accent:#58a6ff; --conduit:#0c2d48; --db:#3b2f05; --prov:#0f2d1a; }
+  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--fg); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:28px 0 8px; }
+  p.sub { color:var(--muted); margin:0 0 16px; }
+  .diagram { max-width:1000px; margin:0 auto; }
+  svg { width:100%; height:auto; display:block; }
+  table { border-collapse:collapse; width:100%; max-width:1000px; margin:0 auto; font-size:14px; }
+  th, td { border:1px solid var(--edge); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--box); }
+  .wrap { max-width:1000px; margin:0 auto; }
+  ol li { margin:4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Conduit: High-Level Architecture</h1>
+  <p class="sub">Conduit is an LLM gateway. Client apps send chat requests to Conduit instead of to model providers.</p>
+</div>
+
+<div class="diagram">
+<svg viewBox="0 0 1000 580" role="img" aria-label="Conduit system context diagram">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+
+  <!-- Clients -->
+  <text x="125" y="28" text-anchor="middle" fill="var(--muted)" font-size="13">CLIENTS</text>
+  <rect x="30" y="50" width="190" height="60" rx="8" fill="var(--box)" stroke="var(--edge)"/>
+  <text x="125" y="76" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Client app (chatbot)</text>
+  <text x="125" y="95" text-anchor="middle" fill="var(--muted)" font-size="12">uses a virtual key</text>
+
+  <rect x="30" y="150" width="190" height="60" rx="8" fill="var(--box)" stroke="var(--edge)"/>
+  <text x="125" y="176" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Client app (TrustDesk)</text>
+  <text x="125" y="195" text-anchor="middle" fill="var(--muted)" font-size="12">uses a virtual key</text>
+
+  <rect x="30" y="250" width="190" height="60" rx="8" fill="var(--box)" stroke="var(--edge)"/>
+  <text x="125" y="276" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Ops console</text>
+  <text x="125" y="295" text-anchor="middle" fill="var(--muted)" font-size="12">browser, admin login</text>
+
+  <rect x="30" y="350" width="190" height="60" rx="8" fill="var(--box)" stroke="var(--edge)"/>
+  <text x="125" y="376" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Test scripts</text>
+  <text x="125" y="395" text-anchor="middle" fill="var(--muted)" font-size="12">smoke test, load test</text>
+
+  <!-- Conduit service -->
+  <rect x="300" y="30" width="430" height="440" rx="12" fill="var(--conduit)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="515" y="56" text-anchor="middle" fill="var(--fg)" font-size="15" font-weight="700">Conduit gateway (Spring Boot service)</text>
+
+  <rect x="330" y="72" width="370" height="58" rx="8" fill="var(--box)" stroke="var(--edge)"/>
+  <text x="515" y="97" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Data plane: POST /v1/chat/completions</text>
+  <text x="515" y="116" text-anchor="middle" fill="var(--muted)" font-size="12">OpenAI-compatible, streams tokens</text>
+
+  <rect x="330" y="146" width="370" height="128" rx="8" fill="var(--box)" stroke="var(--edge)"/>
+  <text x="515" y="170" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Gateway core</text>
+  <text x="515" y="194" text-anchor="middle" fill="var(--muted)" font-size="12">1. key auth    2. rate limit    3. budget check</text>
+  <text x="515" y="212" text-anchor="middle" fill="var(--muted)" font-size="12">4. semantic cache    5. router (aliases, auto)</text>
+  <text x="515" y="230" text-anchor="middle" fill="var(--muted)" font-size="12">6. retry + timeout    7. stream relay    8. metering</text>
+  <text x="515" y="256" text-anchor="middle" fill="var(--muted)" font-size="12">fallback to backup provider on failure</text>
+
+  <rect x="330" y="292" width="370" height="58" rx="8" fill="var(--box)" stroke="var(--edge)"/>
+  <text x="515" y="317" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Admin and usage API</text>
+  <text x="515" y="336" text-anchor="middle" fill="var(--muted)" font-size="12">keys, tenants, config, usage, logs, cache stats</text>
+
+  <rect x="330" y="368" width="370" height="58" rx="8" fill="var(--box)" stroke="var(--edge)"/>
+  <text x="515" y="393" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Provider adapters</text>
+  <text x="515" y="412" text-anchor="middle" fill="var(--muted)" font-size="12">one interface, mock and real implementations</text>
+
+  <!-- Providers -->
+  <text x="850" y="346" text-anchor="middle" fill="var(--muted)" font-size="13">MODEL PROVIDERS</text>
+  <rect x="790" y="368" width="180" height="58" rx="8" fill="var(--prov)" stroke="var(--edge)"/>
+  <text x="880" y="392" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Provider A</text>
+  <text x="880" y="411" text-anchor="middle" fill="var(--muted)" font-size="12">mock or real</text>
+
+  <rect x="790" y="450" width="180" height="58" rx="8" fill="var(--prov)" stroke="var(--edge)" stroke-dasharray="5 4"/>
+  <text x="880" y="474" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">Provider B</text>
+  <text x="880" y="493" text-anchor="middle" fill="var(--muted)" font-size="12">backup, mock</text>
+
+  <!-- Database -->
+  <rect x="300" y="510" width="430" height="58" rx="8" fill="var(--db)" stroke="var(--edge)"/>
+  <text x="515" y="535" text-anchor="middle" fill="var(--fg)" font-size="14" font-weight="600">SQLite database</text>
+  <text x="515" y="554" text-anchor="middle" fill="var(--muted)" font-size="12">keys, tenants, usage, request logs, cache entries</text>
+
+  <!-- Arrows: clients into Conduit -->
+  <line x1="220" y1="80" x2="330" y2="101" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="220" y1="180" x2="330" y2="120" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="220" y1="280" x2="330" y2="320" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="220" y1="380" x2="330" y2="395" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Arrows: adapters to providers -->
+  <line x1="700" y1="397" x2="790" y2="397" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="700" y1="410" x2="790" y2="470" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+  <!-- Arrow: gateway to database -->
+  <line x1="515" y1="488" x2="515" y2="510" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow)"/>
+</svg>
+</div>
+
+<div class="wrap">
+  <h2>Request lifecycle</h2>
+  <ol>
+    <li>A client app sends a chat request to <code>/v1/chat/completions</code> with its virtual key.</li>
+    <li>Conduit checks the key, the model allowlist, the rate limit, and the remaining budget. If any check fails, it returns a specific error.</li>
+    <li>If a similar prompt was answered before (semantic cache hit), Conduit streams the cached answer.</li>
+    <li>Otherwise Conduit routes to a provider, applies a timeout, and retries transient errors.</li>
+    <li>If the primary provider fails, Conduit falls back to the backup and marks the response with <code>x-conduit-fallback</code>.</li>
+    <li>Tokens stream back to the client as they arrive. Usage, cost, and latency are written to the database.</li>
+  </ol>
+
+  <h2>Components</h2>
+  <table>
+    <tr><th>Component</th><th>Responsibility</th></tr>
+    <tr><td>Data plane API</td><td>OpenAI-compatible chat completions with <code>x-conduit-provider</code>, <code>x-conduit-cache</code>, <code>x-conduit-fallback</code>, <code>x-conduit-cost-usd</code> headers</td></tr>
+    <tr><td>Admin and usage API</td><td>CRUD for keys, tenants, aliases, and fallback chains; read-only usage, logs, and cache stats</td></tr>
+    <tr><td>Rate limiter and budget check</td><td>Per-key requests per minute and monthly spend, updated safely under concurrency</td></tr>
+    <tr><td>Router</td><td>Resolves aliases such as <code>fast</code> and <code>smart</code>; <code>auto</code> picks a tier by prompt difficulty</td></tr>
+    <tr><td>Semantic cache</td><td>Matches paraphrased prompts by embedding similarity, scoped per key</td></tr>
+    <tr><td>Stream relay and metering</td><td>Passes tokens through without buffering, then computes cost from provider-reported usage</td></tr>
+    <tr><td>Provider adapters</td><td>Same interface for mock and real providers, so tests and demos need no paid keys</td></tr>
+    <tr><td>Ops console</td><td>Static page for usage by key, recent requests, and cache hit rate</td></tr>
+  </table>
+
+  <h2>Key design decisions</h2>
+  <ul>
+    <li>One deployable Spring Boot service for the gateway, admin API, and console.</li>
+    <li>Mock providers satisfy the brief, so no paid API keys are needed.</li>
+    <li>Rate limits, budget checks, and usage writes happen in one transactional path, so concurrent requests cannot over-spend.</li>
+    <li>Cache entries are scoped per virtual key, so one tenant never receives another tenant's responses.</li>
+    <li>Every upstream call has a timeout, so a slow provider cannot hang the gateway.</li>
+  </ul>
+</div>
+</body>
+</html>

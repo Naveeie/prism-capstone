@@ -1,0 +1,14 @@
+{"id": "held_001", "expected_tier": "fast", "note": "short, easy history fact", "prompt": "What year did the Berlin Wall fall?"}
+{"id": "held_002", "expected_tier": "fast", "note": "short, easy summary", "prompt": "Summarize in five words: The quarterly report shows revenue grew while costs stayed flat."}
+{"id": "held_003", "expected_tier": "fast", "note": "short, easy synonym", "prompt": "Give me a synonym for 'happy'."}
+{"id": "held_004", "expected_tier": "fast", "note": "trap: long input, trivial lookup", "prompt": "Our team offsite agenda has twelve items. Lunch is at noon in the garden room. The retro starts at 10:15 and the budget review follows at 1:30. Gift exchange is at 4. Travel desk closes at 5. Hotel check-in opens at 2. Dinner is at 7 in the rooftop bar. Breakfast ends at 9:30. Keynote is at 9. Wi-Fi password is on the card. Shuttle leaves at 8:15. Team photo is at 3. Which room is lunch in?"}
+{"id": "held_005", "expected_tier": "fast", "note": "short, easy grammar", "prompt": "What's the plural of 'cactus'?"}
+{"id": "held_006", "expected_tier": "fast", "note": "short, easy explanation", "prompt": "Explain what a mutex is in one sentence."}
+{"id": "held_007", "expected_tier": "fast", "note": "short, easy list", "prompt": "Can you list three fruits that are high in vitamin C?"}
+{"id": "held_008", "expected_tier": "fast", "note": "simple equation, labelled fast even though it says step by step", "prompt": "Show the steps to solve 3x + 7 = 22, step by step."}
+{"id": "held_009", "expected_tier": "smart", "note": "short but needs reasoning about complexity", "prompt": "Why does a hash map lookup become O(n) in the worst case?"}
+{"id": "held_010", "expected_tier": "smart", "note": "hard concurrency bug with no trigger word", "prompt": "Two services both write to the same row, and sometimes the second write silently overwrites the first. What is the likely cause, and how would you fix it?"}
+{"id": "held_011", "expected_tier": "smart", "note": "comparison of two protocols", "prompt": "Compare REST and gRPC for mobile clients on flaky networks."}
+{"id": "held_012", "expected_tier": "smart", "note": "multi-step estimate", "prompt": "Estimate the monthly cloud bill for ten small web servers with one database each."}
+{"id": "held_013", "expected_tier": "fast", "note": "trap: long input, trivial fact", "prompt": "We are moving offices next month. The new space has three floors. Floor one is the reception and the cafe. Floor two has the engineering teams and the server room. Floor three is sales and the meeting rooms. The printer is on floor two next to the kitchen. Parking is in the basement. The loading dock is at the back. Which floor is the printer on?"}
+{"id": "held_014", "expected_tier": "smart", "note": "rollout planning", "prompt": "Plan a three-stage rollout of a new feature flag system across twenty services."}

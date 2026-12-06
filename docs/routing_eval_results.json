@@ -1,0 +1,279 @@
+{
+  "total": 34,
+  "correct": 32,
+  "accuracy": 0.9412,
+  "cases": [
+    {
+      "id": "route_001",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy fact"
+    },
+    {
+      "id": "route_002",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy conversion"
+    },
+    {
+      "id": "route_003",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy writing"
+    },
+    {
+      "id": "route_004",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy definition"
+    },
+    {
+      "id": "route_005",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy translation"
+    },
+    {
+      "id": "route_006",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "trap: long input, trivial lookup task"
+    },
+    {
+      "id": "route_007",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "trap: long input, trivial extraction task"
+    },
+    {
+      "id": "route_008",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy extraction"
+    },
+    {
+      "id": "route_009",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy arithmetic"
+    },
+    {
+      "id": "route_010",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "trap: longer input, trivial rewrite task"
+    },
+    {
+      "id": "route_011",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"Prove\"",
+      "note": "trap: short but hard proof"
+    },
+    {
+      "id": "route_012",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"Estimat\"",
+      "note": "trap: short but multi-step estimation"
+    },
+    {
+      "id": "route_013",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"p99\"",
+      "note": "trap: short but deep systems reasoning"
+    },
+    {
+      "id": "route_014",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"Design\"",
+      "note": "complex design task"
+    },
+    {
+      "id": "route_015",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"Compare\"",
+      "note": "complex comparison and recommendation"
+    },
+    {
+      "id": "route_016",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"O(\"",
+      "note": "hard algorithm with explanation"
+    },
+    {
+      "id": "route_017",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"consisten\"",
+      "note": "deep distributed-systems question"
+    },
+    {
+      "id": "route_018",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"migrat\"",
+      "note": "complex planning task"
+    },
+    {
+      "id": "route_019",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"p95\"",
+      "note": "trap: shortish but expert debugging"
+    },
+    {
+      "id": "route_020",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"Prove\"",
+      "note": "trap: short but requires a proof"
+    },
+    {
+      "id": "held_001",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy history fact"
+    },
+    {
+      "id": "held_002",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy summary"
+    },
+    {
+      "id": "held_003",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy synonym"
+    },
+    {
+      "id": "held_004",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "trap: long input, trivial lookup"
+    },
+    {
+      "id": "held_005",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy grammar"
+    },
+    {
+      "id": "held_006",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy explanation"
+    },
+    {
+      "id": "held_007",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "short, easy list"
+    },
+    {
+      "id": "held_008",
+      "expected": "fast",
+      "actual": "smart",
+      "correct": false,
+      "reason": "smart: matched \"step by step\"",
+      "note": "simple equation, labelled fast even though it says step by step"
+    },
+    {
+      "id": "held_009",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"O(\"",
+      "note": "short but needs reasoning about complexity"
+    },
+    {
+      "id": "held_010",
+      "expected": "smart",
+      "actual": "fast",
+      "correct": false,
+      "reason": "fast: no hard-task word found",
+      "note": "hard concurrency bug with no trigger word"
+    },
+    {
+      "id": "held_011",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"Compare\"",
+      "note": "comparison of two protocols"
+    },
+    {
+      "id": "held_012",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"Estimat\"",
+      "note": "multi-step estimate"
+    },
+    {
+      "id": "held_013",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "reason": "fast: no hard-task word found",
+      "note": "trap: long input, trivial fact"
+    },
+    {
+      "id": "held_014",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "reason": "smart: matched \"Plan\"",
+      "note": "rollout planning"
+    }
+  ]
+}

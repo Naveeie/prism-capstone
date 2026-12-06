@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conduit ops console</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #6b7385; --line: #e3e6ec;
+      --ok: #1d7a4b; --bad: #b42318; --accent: #2f5bd3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1218; --panel: #171b23; --text: #e7eaf0; --muted: #9aa3b5; --line: #262c38;
+        --ok: #4cc38a; --bad: #ff7b72; --accent: #7aa2ff;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f1218; --panel: #171b23; --text: #e7eaf0; --muted: #9aa3b5; --line: #262c38;
+      --ok: #4cc38a; --bad: #ff7b72; --accent: #7aa2ff;
+    }
+    body { margin: 0; font: 14px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 16px;
+             border-bottom: 1px solid var(--line); background: var(--panel); }
+    header h1 { font-size: 18px; margin: 0 12px 0 0; }
+    input, button { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+                    background: var(--bg); color: var(--text); }
+    input { min-width: 220px; }
+    button { cursor: pointer; background: var(--accent); color: #fff; border-color: transparent; }
+    button.secondary { background: transparent; color: var(--accent); border-color: var(--line); }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; padding: 16px; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; }
+    section.wide { grid-column: 1 / -1; }
+    h2 { font-size: 15px; margin: 0 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    .tile { font-size: 30px; font-weight: 600; }
+    .muted { color: var(--muted); }
+    tr.ok { color: var(--ok); }
+    tr.bad { color: var(--bad); }
+    #status { color: var(--muted); }
+    #status.error { color: var(--bad); }
+    label { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Conduit ops console</h1>
+    <input id="token" type="password" placeholder="Admin token" autocomplete="off">
+    <button id="refresh">Refresh</button>
+    <label><input id="auto" type="checkbox" checked> auto-refresh every 5 s</label>
+    <span id="status"></span>
+  </header>
+
+  <main>
+    <section>
+      <h2>Cache hit rate (all keys)</h2>
+      <div class="tile" id="hitRate">—</div>
+      <div class="muted" id="hitCounts"></div>
+    </section>
+
+    <section>
+      <h2>Providers</h2>
+      <table>
+        <thead><tr><th>Provider</th><th>Mode</th><th></th></tr></thead>
+        <tbody id="providers"></tbody>
+      </table>
+    </section>
+
+    <section class="wide">
+      <h2>Usage by key (this month)</h2>
+      <table>
+        <thead><tr><th>Team</th><th>Key</th><th>Status</th><th>Requests</th><th>Tokens in / out</th><th>Cost (USD)</th><th>Cache hits</th></tr></thead>
+        <tbody id="usage"></tbody>
+      </table>
+    </section>
+
+    <section class="wide">
+      <h2>Recent requests</h2>
+      <table>
+        <thead><tr><th>Time (UTC)</th><th>Key</th><th>Model</th><th>Provider</th><th>Status</th><th>Fallback</th><th>Tokens</th><th>Cost (USD)</th><th>Route reason</th></tr></thead>
+        <tbody id="logs"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const tokenInput = $('token');
+    const status = $('status');
+    let timer = null;
+
+    // The token is kept for this browser tab only, and never sent anywhere except this gateway.
+    try { tokenInput.value = sessionStorage.getItem('conduit-admin-token') || ''; } catch (e) { /* private mode */ }
+
+    // Every call goes to the admin API with the token. Errors come back in the contract format.
+    async function api(path, options = {}) {
+      const headers = { Authorization: 'Bearer ' + tokenInput.value.trim() };
+      if (options.body) headers['Content-Type'] = 'application/json';
+      const response = await fetch(path, { ...options, headers });
+      if (!response.ok) {
+        let message = 'HTTP ' + response.status;
+        try { message = (await response.json()).error.message; } catch (e) { /* not JSON */ }
+        throw new Error(message);
+      }
+      return response.json();
+    }
+
+    // Table cells are filled with textContent, so values sent by clients are shown as plain text.
+    function row(values, className) {
+      const tr = document.createElement('tr');
+      if (className) tr.className = className;
+      values.forEach((value) => {
+        const td = document.createElement('td');
+        td.textContent = value === null || value === undefined || value === '' ? '—' : String(value);
+        tr.append(td);
+      });
+      return tr;
+    }
+
+    function setStatus(text, isError) {
+      status.textContent = text;
+      status.className = isError ? 'error' : '';
+    }
+
+    function renderCache(stats) {
+      $('hitRate').textContent = stats.hits + stats.misses === 0 ? '—' : (stats.hit_rate * 100).toFixed(1) + ' %';
+      $('hitCounts').textContent = stats.hits + ' hits, ' + stats.misses + ' misses';
+    }
+
+    function renderProviders(providers) {
+      $('providers').replaceChildren(...providers.map((p) => {
+        const tr = row([p.name, p.mode], p.healthy ? 'ok' : 'bad');
+        const button = document.createElement('button');
+        button.className = 'secondary';
+        button.textContent = p.mode === 'down' ? 'Bring up' : 'Take down';
+        button.addEventListener('click', async () => {
+          try {
+            await api('/admin/providers/' + encodeURIComponent(p.name) + '/config', {
+              method: 'POST', body: JSON.stringify({ mode: p.mode === 'down' ? 'up' : 'down' }) });
+            refresh();
+          } catch (e) { setStatus(e.message, true); }
+        });
+        const last = document.createElement('td');
+        last.append(button);
+        tr.append(last);
+        return tr;
+      }));
+    }
+
+    function renderUsage(entries) {
+      $('usage').replaceChildren(...entries.map(({ key, usage }) => {
+        if (!usage) return row([key.team, key.virtual_key.slice(0, 16) + '…', key.status, '—', '—', '—', '—']);
+        return row([
+          key.team,
+          key.virtual_key.slice(0, 16) + '…',
+          key.status,
+          usage.requests,
+          usage.prompt_tokens + ' / ' + usage.completion_tokens,
+          usage.cost_usd,
+          usage.cache_hits,
+        ]);
+      }));
+    }
+
+    function renderLogs(logs) {
+      $('logs').replaceChildren(...logs.map((r) => row([
+        r.created_at.slice(11, 19),
+        r.virtual_key.slice(0, 16) + '…',
+        r.requested_model,
+        r.resolved_provider,
+        r.status,
+        r.fallback === null ? null : (r.fallback ? 'yes' : 'no'),
+        r.prompt_tokens === null ? null : r.prompt_tokens + r.completion_tokens,
+        r.cost_usd,
+        r.route_reason,
+      ], r.status === 'ok' || r.status === 'cache_hit' ? 'ok' : 'bad')));
+    }
+
+    async function refresh() {
+      if (!tokenInput.value.trim()) {
+        setStatus('Enter the admin token to load the data.', true);
+        return;
+      }
+      try { sessionStorage.setItem('conduit-admin-token', tokenInput.value.trim()); } catch (e) { /* private mode */ }
+      try {
+        const [cache, providers, logs, keys] = await Promise.all([
+          api('/admin/cache/stats'),
+          api('/admin/providers/health'),
+          api('/admin/logs?limit=25'),
+          api('/admin/keys'),
+        ]);
+        renderCache(cache);
+        renderProviders(providers);
+        renderLogs(logs);
+        // One usage call per key. A failed call shows a dash for that key instead of hiding the whole table.
+        const usage = await Promise.all(keys.map((key) =>
+          api('/admin/usage?key=' + encodeURIComponent(key.virtual_key))
+            .then((summary) => ({ key, usage: summary }))
+            .catch(() => ({ key, usage: null }))));
+        renderUsage(usage);
+        setStatus('Updated ' + new Date().toLocaleTimeString());
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    }
+
+    function schedule() {
+      clearInterval(timer);
+      if ($('auto').checked) timer = setInterval(refresh, 5000);
+    }
+
+    $('refresh').addEventListener('click', refresh);
+    $('auto').addEventListener('change', schedule);
+    tokenInput.addEventListener('change', refresh);
+    schedule();
+    refresh();
+  </script>
+</body>
+</html>
